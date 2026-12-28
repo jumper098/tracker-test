@@ -49,7 +49,7 @@ export default function PlayerAvatar({ name, avatars, size = 40, frame, gap = 'v
   // Nicht (mehr) freigeschaltet (z. B. Profit gefallen): zurueck auf Gold. Gilt nicht fuer die Vorschau im Look-Fenster (frame gesetzt)
   if (!frame && !mayWear(FRAMES.find(x => x.id === f), name)) f = 'gold'
   const pad = size >= 50 ? 3 : 2
-  const deco = size >= 30
+  const deco = size >= 24
   const orbit = deco && ORBIT[f]
   const crown = deco && CROWN[f]
   return (
@@ -58,7 +58,7 @@ export default function PlayerAvatar({ name, avatars, size = 40, frame, gap = 'v
       {orbit && (
         <span className={'frame-orbit orbit-' + f} aria-hidden="true">
           {orbit.map((c, i) => (
-            <span key={i} style={{ transform: `rotate(${i * 360 / orbit.length}deg) translateY(-${size / 2 + pad * 2 + 1}px) rotate(-${i * 360 / orbit.length}deg)`, fontSize: Math.max(11, Math.round(size * 0.27)) }}>{c}</span>
+            <span key={i} style={{ transform: `rotate(${i * 360 / orbit.length}deg) translateY(-${size / 2 + pad * 2 + 1}px) rotate(-${i * 360 / orbit.length}deg)`, fontSize: Math.max(9, Math.round(size * 0.27)) }}>{c}</span>
           ))}
         </span>
       )}

@@ -184,6 +184,12 @@ function MainApp({ avatarApi }) {
           </div>
           <h1>{head.title}</h1>
         </div>
+        {me && !guest && (
+          <button className="look-btn" aria-label="Look anpassen" onClick={() => setLookOpen(true)}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/></svg>
+            Anpassen
+          </button>
+        )}
         {tab === 'ich' && me ? (
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="icon-btn" aria-label="Profil einstellen" title="Profil einstellen" onClick={() => setSettingsOpen(true)}>
