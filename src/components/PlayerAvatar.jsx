@@ -36,13 +36,14 @@ export function backStyle(look) {
 export const backAnim = look => look?.back ? backClass(look.back, look.who) : ''
 
 // Verzierungen um den Rahmen: kreisende Symbole oder eine Krone
-const ORBIT = { urgestein: ['◆', '◆', '◆'], suits: ['♠', '♥', '♦', '♣'], hattrick: ['🔥', '🔥', '🔥'], lorbeer: ['✦', '✦', '✦', '✦', '✦'] }
-const CROWN = { tresor: '🏦', krone: '👑', diamantkrone: '👑', blitz: '⚡' }
+const ORBIT = { champion: ['✦', '✦', '✦', '✦', '✦'], urgestein: ['◆', '◆', '◆'], suits: ['♠', '♥', '♦', '♣'], hattrick: ['🔥', '🔥', '🔥'] }
+const CROWN = { champion: '🏆', tresor: '🏦', krone: '👑', diamantkrone: '👑', blitz: '⚡' }
 
 // Avatar mit dem freigeschalteten Rahmen des Spielers
 export default function PlayerAvatar({ name, avatars, size = 40, frame, gap = 'var(--bg)' }) {
   const look = useLook(name)
   let f = frame || look.frame || 'gold'
+  if (f === 'lorbeer') f = 'champion' // frueherer zweiter Turniersieger-Rahmen
   // Die Monatskrone traegt nur der aktuelle Spieler des Monats
   if (f === 'krone' && !frame && name !== getCrownHolder()) f = 'gold'
   // Nicht (mehr) freigeschaltet (z. B. Profit gefallen): zurueck auf Gold. Gilt nicht fuer die Vorschau im Look-Fenster (frame gesetzt)

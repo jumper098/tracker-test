@@ -2,8 +2,8 @@ import { ACHIEVEMENTS } from './achievements'
 
 // Freischaltbare Looks. Jeder Look haengt an einem Abzeichen (unlock = Abzeichen-ID).
 // unlock: Abzeichen-ID (String) | { wins: n } = n Abende im Plus | { crown: true } = aktueller Kronen-Traeger
-export const BACK_STEPS = { raute: 10, samt: 20, marmor: 40, nordlicht: 60, carbon: 100 }
-export const WIN_STEPS = { chip: 10, suits: 15, glanz: 25, blitz: 35, diamantkrone: 45 }
+export const BACK_STEPS = { raute: 10, samt: 20, marmor: 40, jackpot: 60, royalflush: 100 }
+export const WIN_STEPS = { chip: 10, suits: 20, glanz: 40, blitz: 60, diamantkrone: 100 }
 export const FRAMES = [
   { id: 'gold', name: 'Gold', unlock: null },
   { id: 'chip', name: 'Pokerchip', unlock: { wins: WIN_STEPS.chip } },
@@ -12,16 +12,15 @@ export const FRAMES = [
   { id: 'blitz', name: 'Blitz', unlock: { wins: WIN_STEPS.blitz } },
   { id: 'diamantkrone', name: 'Diamantkrone', unlock: { wins: WIN_STEPS.diamantkrone } },
   { id: 'krone', name: 'Monatskrone', unlock: { crown: true } },
+  { id: 'champion', name: 'Champion', unlock: 'tourney_winner' },
   { id: 'hattrick', name: 'Hat Trick', unlock: 'hat_trick' },
   { id: 'badbeat', name: 'Bad Beat', unlock: 'bad_beat' },
-  { id: 'lorbeer', name: 'Lorbeer', unlock: 'tourney_winner' },
   { id: 'tresor', name: 'Tresor', unlock: 'bankroll_boss' },
   { id: 'urgestein', name: 'Urgestein', unlock: 'urgestein' },
   { id: 'smaragd', name: 'Smaragd', unlock: 'veteran' },
   { id: 'obsidian', name: 'Obsidian', unlock: 'iron_wallet' },
   { id: 'feuer', name: 'Feuer', unlock: 'big_winner' },
   { id: 'royal', name: 'Royal', unlock: 'potm_1' },
-  { id: 'champion', name: 'Champion', unlock: 'tourney_winner' },
   { id: 'diamant', name: 'Diamant', unlock: 'profit_emperor' },
   { id: 'neon', name: 'Neon', unlock: 'legend' },
 ]
@@ -80,10 +79,10 @@ export const BACKS = [
     css: 'radial-gradient(circle, rgba(232,201,122,.30) 0 1.5px, transparent 2.5px) 0 0 / 22px 22px, radial-gradient(circle, transparent 6px, rgba(232,201,122,.13) 7px, transparent 8.5px) 11px 11px / 22px 22px, radial-gradient(ellipse at 25% 0%, rgba(255,255,255,.14), transparent 60%), linear-gradient(145deg, #4F1440 0%, #2C0A26 60%, #1A0516 100%)' },
   { id: 'marmor', name: 'Marmor', unlock: { wins: BACK_STEPS.marmor },
     css: 'linear-gradient(115deg, transparent 38%, rgba(232,201,122,.55) 39%, rgba(232,201,122,.15) 40.5%, transparent 41.5%), linear-gradient(160deg, transparent 63%, rgba(232,201,122,.38) 63.5%, transparent 64.6%), linear-gradient(70deg, transparent 12%, rgba(232,201,122,.22) 12.4%, transparent 13.2%), radial-gradient(ellipse at 75% 25%, rgba(255,255,255,.10), transparent 60%), linear-gradient(145deg, #34343A 0%, #1E1E22 55%, #121214 100%)' },
-  { id: 'nordlicht', name: 'Nordlicht', unlock: { wins: BACK_STEPS.nordlicht }, anim: 'nordlicht',
-    css: 'radial-gradient(1px 1px at 15% 75%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 60% 85%, rgba(255,255,255,.6), transparent), radial-gradient(1px 1px at 88% 65%, rgba(255,255,255,.6), transparent), linear-gradient(180deg, #0A2433 0%, #061620 60%, #030C12 100%)' },
-  { id: 'carbon', name: 'Black Gold', unlock: { wins: BACK_STEPS.carbon }, anim: 'blackgold',
-    css: 'radial-gradient(ellipse at 85% -10%, rgba(242,214,140,.35), transparent 55%), linear-gradient(27deg, #161616 5px, transparent 5px) 0 5px / 20px 20px, linear-gradient(207deg, #161616 5px, transparent 5px) 10px 0 / 20px 20px, linear-gradient(27deg, #242424 5px, transparent 5px) 0 10px / 20px 20px, linear-gradient(207deg, #242424 5px, transparent 5px) 10px 5px / 20px 20px, linear-gradient(90deg, #1C1C1C 10px, transparent 10px) 0 0 / 20px 20px, linear-gradient(#1E1E1E 25%, #191919 25%, #191919 50%, transparent 50%, transparent 75%, #262626 75%, #262626) 0 0 / 20px 20px, #121212' },
+  { id: 'jackpot', name: 'Jackpot', unlock: { wins: BACK_STEPS.jackpot }, anim: 'jackpot',
+    css: 'radial-gradient(ellipse at 50% 120%, rgba(255,60,60,.35), transparent 60%), linear-gradient(90deg, rgba(0,0,0,.45) 0 2px, transparent 2px 33.3%, rgba(0,0,0,.45) 33.3% calc(33.3% + 2px), transparent 0 66.6%, rgba(0,0,0,.45) 66.6% calc(66.6% + 2px), transparent 0), linear-gradient(180deg, #4A0D14 0%, #2A060B 50%, #4A0D14 100%)' },
+  { id: 'royalflush', name: 'Royal Flush', unlock: { wins: BACK_STEPS.royalflush }, anim: 'royal',
+    css: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cg opacity='0.3'%3E%3Cg transform='rotate%28-24 60 150%29'%3E%3Crect x='42' y='28' width='36' height='52' rx='4' fill='%23F5F0E6' stroke='%23C9A84C' stroke-width='1.2'/%3E%3Ctext x='46' y='42' font-family='Georgia,serif' font-size='11' font-weight='700' fill='%23111'%3E10%3C/text%3E%3Ctext x='60' y='66' font-family='Georgia,serif' font-size='18' text-anchor='middle' fill='%23111'%3E%E2%99%A0%3C/text%3E%3C/g%3E%3Cg transform='rotate%28-12 60 150%29'%3E%3Crect x='42' y='28' width='36' height='52' rx='4' fill='%23F5F0E6' stroke='%23C9A84C' stroke-width='1.2'/%3E%3Ctext x='46' y='42' font-family='Georgia,serif' font-size='11' font-weight='700' fill='%23111'%3EJ%3C/text%3E%3Ctext x='60' y='66' font-family='Georgia,serif' font-size='18' text-anchor='middle' fill='%23111'%3E%E2%99%A0%3C/text%3E%3C/g%3E%3Cg transform='rotate%280 60 150%29'%3E%3Crect x='42' y='28' width='36' height='52' rx='4' fill='%23F5F0E6' stroke='%23C9A84C' stroke-width='1.2'/%3E%3Ctext x='46' y='42' font-family='Georgia,serif' font-size='11' font-weight='700' fill='%23111'%3EQ%3C/text%3E%3Ctext x='60' y='66' font-family='Georgia,serif' font-size='18' text-anchor='middle' fill='%23111'%3E%E2%99%A0%3C/text%3E%3C/g%3E%3Cg transform='rotate%2812 60 150%29'%3E%3Crect x='42' y='28' width='36' height='52' rx='4' fill='%23F5F0E6' stroke='%23C9A84C' stroke-width='1.2'/%3E%3Ctext x='46' y='42' font-family='Georgia,serif' font-size='11' font-weight='700' fill='%23111'%3EK%3C/text%3E%3Ctext x='60' y='66' font-family='Georgia,serif' font-size='18' text-anchor='middle' fill='%23111'%3E%E2%99%A0%3C/text%3E%3C/g%3E%3Cg transform='rotate%2824 60 150%29'%3E%3Crect x='42' y='28' width='36' height='52' rx='4' fill='%23F5F0E6' stroke='%23C9A84C' stroke-width='1.2'/%3E%3Ctext x='46' y='42' font-family='Georgia,serif' font-size='11' font-weight='700' fill='%23111'%3EA%3C/text%3E%3Ctext x='60' y='66' font-family='Georgia,serif' font-size='18' text-anchor='middle' fill='%23111'%3E%E2%99%A0%3C/text%3E%3C/g%3E%3C/g%3E%3C/svg%3E") no-repeat 97% 35% / auto 120%, radial-gradient(ellipse at 30% 0%, rgba(242,214,140,.28), transparent 55%), radial-gradient(ellipse 90% 80% at 60% 50%, #1D6A44 0%, #134A30 60%, #0B2E1D 100%)` },
   // Erfolge
   { id: 'casino', name: 'Casinolichter', unlock: 'tourney_winner', anim: 'lights',
     css: 'radial-gradient(ellipse at 50% 120%, rgba(232,60,60,.35), transparent 60%), linear-gradient(145deg, #3A0A12 0%, #22060B 60%, #120306 100%)' },
