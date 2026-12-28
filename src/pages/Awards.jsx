@@ -83,7 +83,7 @@ export default function Awards({ sessions, tournaments, avatars = {} }) {
   return (
     <div style={{ padding: '8px 16px 20px', maxWidth: 600, margin: '0 auto' }}>
 
-      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textAlign: 'center', marginBottom: 14 }}>Abzeichen zählen über alle Jahre und bleiben für immer.</div>
+      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textAlign: 'center', marginBottom: 14 }}>Abzeichen zählen über alle Jahre und bleiben für immer. Nur Profit King, Profit Emperor und Bankroll Boss hängen am aktuellen Gewinn.</div>
 
       {/* Player overview */}
       <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '8px', marginBottom: '20px' }}>
