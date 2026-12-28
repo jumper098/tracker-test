@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { setCrownHolder } from './lib/looks'
+import { setCrownHolder, setLookData } from './lib/looks'
 import { crownHolder } from './lib/potm'
 import { setLatestNight } from './lib/nicks'
 import { db, fetchAll } from './lib/supabase'
@@ -121,6 +121,7 @@ function MainApp({ avatarApi }) {
     if (seatingData) setSeatingHistory(seatingData)
     if (error) { setStatus('error'); return }
     setCrownHolder(crownHolder(data || []))
+    setLookData(data || [], null)
     setLatestNight((data || []).reduce((m, s) => (s.date > m ? s.date : m), '') || null)
     setSessions(data || [])
     // Neue Namen aus Sessions legt die Datenbank selbst als Spieler an
@@ -129,7 +130,7 @@ function MainApp({ avatarApi }) {
 
   async function loadTournaments() {
     const { data, error } = await db.from('poker_tournaments').select('*').order('date', { ascending: false })
-    if (!error) setTournaments(data || [])
+    if (!error) { setLookData(null, data || []); setTournaments(data || []) }
   }
 
   // Umbenennen: Datenbank (Spieler + alle Sessions) per RPC, danach das Profilbild mitnehmen

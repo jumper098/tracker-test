@@ -492,3 +492,9 @@ html.guest [data-write] { display: none !important; }
   animation: backRain 0.7s linear infinite; }
 @keyframes backRain { from { transform: skewX(-12deg) translateY(0) } to { transform: skewX(-12deg) translateY(24px) } }
 @media (prefers-reduced-motion: reduce) { .back-anim::before { animation: none; } }
+
+/* Langzeit-Rahmen */
+.frame-tresor { background-image: repeating-conic-gradient(from var(--fa), #F2D68C 0 6deg, #6E7480 6deg 9deg, #C9CED6 9deg 15deg, #6E7480 15deg 18deg); animation: frameSpin 12s linear infinite; box-shadow: 0 0 0 1px rgba(242,214,140,.6), 0 0 14px rgba(242,214,140,.45); }
+.frame-urgestein { background-image: linear-gradient(135deg, #D9A066 0%, #8C5A2B 35%, #5A3A1E 60%, #B07A45 100%); background-size: 200% 200%; animation: frameFlow 6s ease-in-out infinite alternate; box-shadow: 0 0 10px rgba(176,122,69,.5); }
+.orbit-urgestein { animation-duration: 18s; }
+.orbit-urgestein > span { color: #D9A066; }

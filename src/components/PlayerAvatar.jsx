@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import Avatar from './Avatar'
 import { AuthContext } from '../context/AuthContext'
-import { badgeName, backCss, backClass, getCrownHolder } from '../lib/looks'
+import { badgeName, backCss, backClass, getCrownHolder, FRAMES, mayWear } from '../lib/looks'
 import { activeNick } from '../lib/nicks'
 
 // Look eines Spielers (Rahmen, Kartenruecken, Titel) aus der Spielerliste
@@ -36,8 +36,8 @@ export function backStyle(look) {
 export const backAnim = look => look?.back ? backClass(look.back, look.who) : ''
 
 // Verzierungen um den Rahmen: kreisende Symbole oder eine Krone
-const ORBIT = { suits: ['♠', '♥', '♦', '♣'], hattrick: ['🔥', '🔥', '🔥'], lorbeer: ['✦', '✦', '✦', '✦', '✦'] }
-const CROWN = { krone: '👑', diamantkrone: '👑', blitz: '⚡' }
+const ORBIT = { urgestein: ['◆', '◆', '◆'], suits: ['♠', '♥', '♦', '♣'], hattrick: ['🔥', '🔥', '🔥'], lorbeer: ['✦', '✦', '✦', '✦', '✦'] }
+const CROWN = { tresor: '🏦', krone: '👑', diamantkrone: '👑', blitz: '⚡' }
 
 // Avatar mit dem freigeschalteten Rahmen des Spielers
 export default function PlayerAvatar({ name, avatars, size = 40, frame, gap = 'var(--bg)' }) {
@@ -45,6 +45,8 @@ export default function PlayerAvatar({ name, avatars, size = 40, frame, gap = 'v
   let f = frame || look.frame || 'gold'
   // Die Monatskrone traegt nur der aktuelle Spieler des Monats
   if (f === 'krone' && !frame && name !== getCrownHolder()) f = 'gold'
+  // Nicht (mehr) freigeschaltet (z. B. Profit gefallen): zurueck auf Gold. Gilt nicht fuer die Vorschau im Look-Fenster (frame gesetzt)
+  if (!frame && !mayWear(FRAMES.find(x => x.id === f), name)) f = 'gold'
   const pad = size >= 50 ? 3 : 2
   const deco = size >= 30
   const orbit = deco && ORBIT[f]
@@ -66,7 +68,7 @@ export default function PlayerAvatar({ name, avatars, size = 40, frame, gap = 'v
 
 export function PlayerTitle({ name, style }) {
   const look = useLook(name)
-  if (!look.title) return null
+  if (!look.title || !mayWear({ unlock: look.title }, name)) return null
   return <span className="player-title" style={style}>{badgeName(look.title)}</span>
 }
 

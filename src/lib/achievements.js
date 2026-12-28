@@ -11,13 +11,18 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'profit_king', icon: '👑', name: 'PROFIT KING',
-    desc: 'Aktueller Gesamt-Profit über +250 € (live)', live: true,
+    desc: 'Aktueller Gesamt-Profit über alle Jahre über +250 € (live)', live: true,
     holders: (stats) => Object.entries(stats).filter(([,p])=>p.profit>=250).map(([n])=>n),
   },
   {
     id: 'profit_emperor', icon: '💎', name: 'PROFIT EMPEROR',
-    desc: 'Aktueller Gesamt-Profit über +500 € (live)', live: true,
+    desc: 'Aktueller Gesamt-Profit über alle Jahre über +500 € (live)', live: true,
     holders: (stats) => Object.entries(stats).filter(([,p])=>p.profit>=500).map(([n])=>n),
+  },
+  {
+    id: 'bankroll_boss', icon: '🏦', name: 'BANKROLL BOSS',
+    desc: 'Aktueller Gesamt-Profit über alle Jahre über +1000 € (live)', live: true,
+    holders: (stats) => Object.entries(stats).filter(([,p])=>p.profit>=1000).map(([n])=>n),
   },
   {
     id: 'bad_beat', icon: '💀', name: 'BAD BEAT',
@@ -103,6 +108,11 @@ export const ACHIEVEMENTS = [
     id: 'legend', icon: '🃏', name: 'LEGENDE',
     desc: '20 oder mehr Sessions gespielt',
     holders: (stats) => Object.entries(stats).filter(([,p])=>p.sessions>=20).map(([n])=>n),
+  },
+  {
+    id: 'urgestein', icon: '🗿', name: 'URGESTEIN',
+    desc: '100 oder mehr Abende gespielt, über alle Jahre',
+    holders: (stats) => Object.entries(stats).filter(([,p])=>p.sessions>=100).map(([n])=>n),
   },
   {
     id: 'night_owl', icon: '🦉', name: 'STAMMGAST',

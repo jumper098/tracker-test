@@ -2,7 +2,7 @@ import { ACHIEVEMENTS } from './achievements'
 
 // Freischaltbare Looks. Jeder Look haengt an einem Abzeichen (unlock = Abzeichen-ID).
 // unlock: Abzeichen-ID (String) | { wins: n } = n Abende im Plus | { crown: true } = aktueller Kronen-Traeger
-export const BACK_STEPS = { raute: 5, samt: 20, marmor: 30, nordlicht: 40, carbon: 50 }
+export const BACK_STEPS = { raute: 10, samt: 20, marmor: 40, nordlicht: 60, carbon: 100 }
 export const WIN_STEPS = { chip: 10, suits: 15, glanz: 25, blitz: 35, diamantkrone: 45 }
 export const FRAMES = [
   { id: 'gold', name: 'Gold', unlock: null },
@@ -15,6 +15,8 @@ export const FRAMES = [
   { id: 'hattrick', name: 'Hat Trick', unlock: 'hat_trick' },
   { id: 'badbeat', name: 'Bad Beat', unlock: 'bad_beat' },
   { id: 'lorbeer', name: 'Lorbeer', unlock: 'tourney_winner' },
+  { id: 'tresor', name: 'Tresor', unlock: 'bankroll_boss' },
+  { id: 'urgestein', name: 'Urgestein', unlock: 'urgestein' },
   { id: 'smaragd', name: 'Smaragd', unlock: 'veteran' },
   { id: 'obsidian', name: 'Obsidian', unlock: 'iron_wallet' },
   { id: 'feuer', name: 'Feuer', unlock: 'big_winner' },
@@ -95,6 +97,11 @@ export const BACKS = [
     css: 'radial-gradient(circle at 14% 28%, #C9343A 0 5px, #F3EBD6 5px 6px, #C9343A 6px 8px, transparent 8.5px), radial-gradient(circle at 18% 72%, #1F1F1F 0 5px, #E8C97A 5px 6px, #1F1F1F 6px 8px, transparent 8.5px), radial-gradient(circle at 90% 30%, #2B5FB8 0 5px, #F3EBD6 5px 6px, #2B5FB8 6px 8px, transparent 8.5px), radial-gradient(ellipse 92% 80% at 50% 50%, #1D6A44 0 58%, #144A30 66%, #5A3A1E 67.5%, #3A2412 80%, #241507 100%)' },
   { id: 'stein', name: 'Grauer Stein', unlock: 'nit',
     css: 'radial-gradient(circle at 20% 30%, rgba(255,255,255,.06) 0 6px, transparent 7px), radial-gradient(circle at 70% 60%, rgba(0,0,0,.25) 0 9px, transparent 10px), radial-gradient(circle at 45% 80%, rgba(255,255,255,.05) 0 4px, transparent 5px), radial-gradient(circle at 85% 20%, rgba(0,0,0,.2) 0 5px, transparent 6px), linear-gradient(145deg, #5A5A58 0%, #454543 50%, #343432 100%)' },
+  // Langzeit-Abzeichen
+  { id: 'tresor', name: 'Tresor', unlock: 'bankroll_boss', anim: 'streak',
+    css: 'radial-gradient(circle at 78% 50%, transparent 0 15px, rgba(232,201,122,.75) 15.5px 17px, transparent 17.5px 22px, rgba(232,201,122,.45) 22.5px 23.5px, transparent 24px), conic-gradient(from 0deg at 78% 50%, rgba(232,201,122,.35) 0 4deg, transparent 4deg 45deg, rgba(232,201,122,.35) 45deg 49deg, transparent 49deg 90deg, rgba(232,201,122,.35) 90deg 94deg, transparent 94deg 135deg, rgba(232,201,122,.35) 135deg 139deg, transparent 139deg 180deg, rgba(232,201,122,.35) 180deg 184deg, transparent 184deg 225deg, rgba(232,201,122,.35) 225deg 229deg, transparent 229deg 270deg, rgba(232,201,122,.35) 270deg 274deg, transparent 274deg 315deg, rgba(232,201,122,.35) 315deg 319deg, transparent 319deg), repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 2px, transparent 2px 6px), linear-gradient(145deg, #3A3F47 0%, #23272E 55%, #15181D 100%)' },
+  { id: 'vintage', name: 'Vintage', unlock: 'urgestein',
+    css: 'linear-gradient(180deg, transparent 0 10%, rgba(0,0,0,.35) 10% 12%, transparent 12% 88%, rgba(0,0,0,.35) 88% 90%, transparent 90%), repeating-linear-gradient(92deg, rgba(255,220,170,.06) 0 3px, transparent 3px 11px, rgba(0,0,0,.08) 11px 13px, transparent 13px 23px), linear-gradient(180deg, #5A3A22 0%, #6B4528 10%, #4A2E1A 12%, #3B2414 50%, #4A2E1A 88%, #6B4528 90%, #2E1C0F 100%)' },
   // Nur auf Zeit
   { id: 'monatsgold', name: 'Monatsgold', unlock: { crown: true }, anim: 'streak',
     css: 'radial-gradient(circle at 85% 0%, rgba(255,215,120,.55), transparent 55%), linear-gradient(145deg, #6B4E12 0%, #3E2C08 55%, #201604 100%)' },
@@ -104,6 +111,25 @@ export const BACKS = [
     css: 'radial-gradient(ellipse 9% 13% at 14% 88%, #E8741C 0 80%, transparent 82%), radial-gradient(ellipse 6% 9% at 26% 92%, #D9651A 0 80%, transparent 82%), radial-gradient(ellipse 8% 11% at 88% 90%, #E8741C 0 80%, transparent 82%), radial-gradient(circle at 85% 18%, rgba(255,226,150,.55) 0 14px, transparent 16px), linear-gradient(180deg, #2A1438 0%, #1F0F2A 60%, #160A12 100%)' },
 ]
 
+// Daten aller Abende, damit Looks bei jedem Spieler nur angezeigt werden, solange sie freigeschaltet sind
+let lookSessions = [], lookTours = [], lookReady = false
+const ctxCache = new Map()
+export function setLookData(sessions, tournaments) {
+  if (sessions) { lookSessions = sessions; lookReady = true }
+  if (tournaments) lookTours = tournaments
+  ctxCache.clear()
+}
+export function ctxFor(name) {
+  if (!ctxCache.has(name)) {
+    const ym = new Date().toISOString().slice(0, 7)
+    ctxCache.set(name, { owned: badgesFor(name, lookSessions, lookTours), wins: plusNights(name, lookSessions), name,
+      monthPlayed: lookSessions.some(s => s.player_name === name && String(s.date || '').startsWith(ym)) })
+  }
+  return ctxCache.get(name)
+}
+// Darf name diesen Look gerade tragen? Vor dem Laden der Abende: ja (kein Flackern)
+export const mayWear = (item, name) => !item || !item.unlock || !name || !lookReady || isUnlocked(item, ctxFor(name))
+
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
 const nowMonth = () => new Date().getMonth() + 1
 // Darf dieser Kartenruecken gerade gezeigt werden? (Monatsgold nur beim Spieler des Monats, Saison nur im Monat)
@@ -112,6 +138,8 @@ function backFor(id, who) {
   const u = b.unlock
   if (u?.crown && who && who !== crownName) return BACKS[0]
   if (u?.season && u.season !== nowMonth()) return BACKS[0]
+  // nicht (mehr) freigeschaltet, z. B. Profit gefallen oder Stufe angehoben: zurueck auf Filz
+  if (who && !mayWear(b, who)) return BACKS[0]
   return b
 }
 export const backCss = (id, who) => backFor(id, who).css

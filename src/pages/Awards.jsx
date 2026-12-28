@@ -6,7 +6,7 @@ const TIERS = [
   { level: 1, label: '🥉 EINSTEIGER', cls: 'tier-1', ids: ['first_win','iron_wallet','veteran','nit','punktlandung'] },
   { level: 2, label: '🥈 FORTGESCHRITTEN', cls: 'tier-2', ids: ['comeback','night_owl','unzerstoerbar','bad_beat','daylight_robbery','tourney_itm1','potm_1'] },
   { level: 3, label: '🥇 EXPERTE', cls: 'tier-3', ids: ['big_winner','profit_king','rebuy_king','collector_80','iron_man','legend','hat_trick','tourney_winner','tourney_itm5','potm_3'] },
-  { level: 4, label: '💎 LEGENDE', cls: 'tier-4', ids: ['collector_100','profit_emperor','tourney_3wins'] },
+  { level: 4, label: '💎 LEGENDE', cls: 'tier-4', ids: ['collector_100','profit_emperor','tourney_3wins','bankroll_boss','urgestein'] },
 ]
 
 const TIER_COLORS = {
@@ -17,15 +17,11 @@ const TIER_COLORS = {
 }
 
 export default function Awards({ sessions, tournaments, avatars = {} }) {
-  const [yearFilter, setYearFilter] = useState(() => {
-    const yrs = [...new Set(sessions.map(s => s.date.slice(0, 4)))].sort((a, b) => b - a)
-    return yrs.length > 0 ? yrs[0] : 'all'
-  })
   const [selectedPlayer, setSelectedPlayer] = useState('all')
   const [openTiers, setOpenTiers] = useState({ 1: true, 2: true, 3: true, 4: true })
 
-  const years = [...new Set(sessions.map(s => s.date.slice(0, 4)))].sort((a, b) => b - a)
-  const filtered = yearFilter === 'all' ? sessions : sessions.filter(s => s.date.startsWith(yearFilter))
+  // Abzeichen gelten fuer immer: gezaehlt wird ueber alle Jahre (Davids Wunsch, kein Zuruecksetzen zu Neujahr)
+  const filtered = sessions
   const allPlayers = [...new Set(filtered.map(s => s.player_name))].sort()
 
   // Build stats map
@@ -87,20 +83,7 @@ export default function Awards({ sessions, tournaments, avatars = {} }) {
   return (
     <div style={{ padding: '8px 16px 20px', maxWidth: 600, margin: '0 auto' }}>
 
-      {/* Year filter */}
-      <div style={{ display: 'flex', gap: '6px', marginBottom: '16px' }}>
-        {[...years, 'all'].map(y => (
-          <button key={y} onClick={() => { setYearFilter(y); setSelectedPlayer(null) }} className="btn-ghost"
-            style={{
-              flex: 1, textAlign: 'center',
-              background: yearFilter === y ? 'rgba(var(--gold-rgb),0.2)' : undefined,
-              borderColor: yearFilter === y ? 'rgba(var(--gold-rgb),0.5)' : undefined,
-              color: yearFilter === y ? 'var(--gold-light)' : undefined,
-            }}>
-            {y === 'all' ? 'Alle' : y}
-          </button>
-        ))}
-      </div>
+      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textAlign: 'center', marginBottom: 14 }}>Abzeichen zählen über alle Jahre und bleiben für immer.</div>
 
       {/* Player overview */}
       <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '8px', marginBottom: '20px' }}>

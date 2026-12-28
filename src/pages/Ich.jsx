@@ -4,7 +4,7 @@ import PlayerAvatar, { PlayerNick } from '../components/PlayerAvatar'
 import { NickInbox } from '../components/Nicknames'
 import LookEditor from '../components/LookEditor'
 import Wrapped, { wrappedStats } from '../components/Wrapped'
-import { backCss, backClass, badgeName, FRAMES, BACKS, badgesFor, plusNights, isUnlocked } from '../lib/looks'
+import { backCss, backClass, badgeName, FRAMES, BACKS, badgesFor, plusNights, isUnlocked, mayWear } from '../lib/looks'
 import { useAuth } from '../context/AuthContext'
 import { ACHIEVEMENTS } from '../lib/achievements'
 
@@ -37,8 +37,10 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
   }
 
   const name = me.name
-  const wrapYear = years[0]
-  const wrap = wrapYear ? wrappedStats(name, wrapYear, sessions, tournaments) : null
+  // Jahresrueckblick nur im Dezember, als Special fuer das laufende Jahr (Davids Wunsch)
+  const today = new Date()
+  const wrapYear = today.getMonth() === 11 ? String(today.getFullYear()) : null
+  const wrap = wrapYear && years.includes(wrapYear) ? wrappedStats(name, wrapYear, sessions, tournaments) : null
   const mineAll = sessions.filter(s => s.player_name.trim() === name).sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)))
   const inRange = s => range === 'all' || s.date.startsWith(range)
   const mine = mineAll.filter(inRange)
@@ -81,9 +83,9 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
   }))
   const rival = Object.entries(duel).sort((a, b) => (b[1].me + b[1].them) - (a[1].me + a[1].them))[0]
 
-  // Abzeichen (gleiche Logik wie die Abzeichen-Seite)
+  // Abzeichen (gleiche Logik wie die Abzeichen-Seite), immer ueber alle Jahre
   const statsMap = {}
-  all.forEach(s => {
+  sessions.forEach(s => {
     const k = s.player_name.trim()
     statsMap[k] ||= { sessions: 0, profit: 0, wins: 0, losses: 0, buyin: 0 }
     statsMap[k].sessions++; statsMap[k].profit += profitOf(s); statsMap[k].buyin += s.buy_in
@@ -92,7 +94,7 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
   })
   const badges = ACHIEVEMENTS.filter(a => !a.meta).map(a => {
     let holders = []
-    try { holders = a.holders(statsMap, all, tournaments) || [] } catch { holders = [] }
+    try { holders = a.holders(statsMap, sessions, tournaments) || [] } catch { holders = [] }
     return { ...a, unlocked: holders.includes(name) }
   })
   const unlocked = badges.filter(b => b.unlocked)
@@ -103,53 +105,7 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
   return (
     <div style={{ padding: '4px 16px 20px', maxWidth: 600, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
       <NickInbox sessions={sessions} />
-      {/* Player Pass */}
-      {wrapOpen && wrap && <Wrapped stats={wrap} avatars={avatars} onClose={() => setWrapOpen(false)} />}
-      {lookOpen && <LookEditor sessions={sessions} tournaments={tournaments} avatars={avatars} onClose={() => setLookOpen(false)} />}
-      <section className={'hero ' + backClass(me.look?.back, me.name)} style={{ padding: '20px 20px 16px', '--hero': backCss(me.look?.back, me.name) }} aria-label="Dein Player Pass">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <span className="section-label" style={{ margin: 0, color: 'var(--text-muted)' }}>Dein Player Pass</span>
-          <select aria-label="Zeitraum" value={range} onChange={e => setRange(e.target.value)} style={{
-            background: 'rgba(232,201,122,.14)', color: 'var(--gold)', border: '1px solid rgba(232,201,122,.35)', borderRadius: 10,
-            padding: '5px 8px', font: "600 12px 'Inter', sans-serif", letterSpacing: '.06em',
-          }}>
-            {years.map(y => <option key={y} value={y}>Saison {y}</option>)}
-            <option value="all">Allzeit</option>
-          </select>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <span style={{ position: 'relative', flexShrink: 0, lineHeight: 0 }}>
-            <PlayerAvatar name={name} avatars={avatars} size={72} gap="rgba(0,0,0,.35)" />
-            {rank > 0 && <span style={{ position: 'absolute', right: -6, bottom: -4, background: 'linear-gradient(135deg, #F2D68C, #C9A84C)', color: '#1A1400', borderRadius: 10, padding: '2px 7px', font: "700 12px 'Inter', sans-serif" }}>#{rank}</span>}
-          </span>
-          <div style={{ minWidth: 0 }}>
-            <div className="font-display" style={{ fontSize: 30, fontWeight: 600, lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
-            <PlayerNick name={name} style={{ fontSize: 14, marginTop: 2 }} />
-            {me.look?.title && <span className="player-title" style={{ marginTop: 6 }}>{badgeName(me.look.title)}</span>}
-            {firstDate && <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>Im Club seit {fmtDate(firstDate)}</div>}
-          </div>
-        </div>
-
-        <div style={{ marginTop: 18, fontSize: 12, color: 'var(--text-muted)', letterSpacing: '.14em', textTransform: 'uppercase', fontWeight: 600 }}>Ergebnis · {rangeLabel}</div>
-        <div className="num" style={{ fontSize: 46, lineHeight: 1.05, marginTop: 2, color: total >= 0 ? '#F3EBD6' : 'var(--neg)' }}>{euro(total)}</div>
-
-        <Curve values={curve} />
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, borderTop: '1px solid rgba(232,201,122,.2)', paddingTop: 12, marginTop: 6, flexWrap: 'wrap' }}>
-          <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-            {mine.length} Abende{ahead ? <> · <b style={{ color: '#F3EBD6', fontWeight: 600 }}>{euro0(ahead[1] - total).replace('+', '')}</b> bis Platz {rank - 1}</> : rank === 1 ? ' · Spitze!' : ''}
-          </div>
-          <div style={{ display: 'flex', gap: 4 }} aria-label="Form der letzten Abende">
-            {form.map((f, i) => (
-              <span key={i} style={{ width: 20, height: 22, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', font: "700 10px 'Inter', sans-serif",
-                background: f === 'W' ? 'rgba(123,216,160,.18)' : f === 'L' ? 'rgba(241,155,143,.18)' : 'rgba(255,255,255,.08)',
-                color: f === 'W' ? '#7BD8A0' : f === 'L' ? '#F19B8F' : 'var(--text-muted)' }}>{f}</span>
-            ))}
-          </div>
-        </div>
-      </section>
-      {/* Dein Look: eigene, grosse Karte unter dem Player Pass */}
+      {/* Dein Look: eigene, grosse Karte ganz oben */}
       {(() => {
         const owned = badgesFor(name, sessions, tournaments)
         const ym = new Date().toISOString().slice(0, 7)
@@ -176,6 +132,52 @@ export default function Ich({ sessions, tournaments = [], avatars, onOpenSetting
           </button>
         )
       })()}
+      {/* Player Pass */}
+      {wrapOpen && wrap && <Wrapped stats={wrap} avatars={avatars} onClose={() => setWrapOpen(false)} />}
+      {lookOpen && <LookEditor sessions={sessions} tournaments={tournaments} avatars={avatars} onClose={() => setLookOpen(false)} />}
+      <section className={'hero ' + backClass(me.look?.back, me.name)} style={{ padding: '20px 20px 16px', '--hero': backCss(me.look?.back, me.name) }} aria-label="Dein Player Pass">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+          <span className="section-label" style={{ margin: 0, color: 'var(--text-muted)' }}>Dein Player Pass</span>
+          <select aria-label="Zeitraum" value={range} onChange={e => setRange(e.target.value)} style={{
+            background: 'rgba(232,201,122,.14)', color: 'var(--gold)', border: '1px solid rgba(232,201,122,.35)', borderRadius: 10,
+            padding: '5px 8px', font: "600 12px 'Inter', sans-serif", letterSpacing: '.06em',
+          }}>
+            {years.map(y => <option key={y} value={y}>Saison {y}</option>)}
+            <option value="all">Allzeit</option>
+          </select>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <span style={{ position: 'relative', flexShrink: 0, lineHeight: 0 }}>
+            <PlayerAvatar name={name} avatars={avatars} size={72} gap="rgba(0,0,0,.35)" />
+            {rank > 0 && <span style={{ position: 'absolute', right: -6, bottom: -4, background: 'linear-gradient(135deg, #F2D68C, #C9A84C)', color: '#1A1400', borderRadius: 10, padding: '2px 7px', font: "700 12px 'Inter', sans-serif" }}>#{rank}</span>}
+          </span>
+          <div style={{ minWidth: 0 }}>
+            <div className="font-display" style={{ fontSize: 30, fontWeight: 600, lineHeight: 1.1, overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
+            <PlayerNick name={name} style={{ fontSize: 14, marginTop: 2 }} />
+            {me.look?.title && mayWear({ unlock: me.look.title }, name) && <span className="player-title" style={{ marginTop: 6 }}>{badgeName(me.look.title)}</span>}
+            {firstDate && <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>Im Club seit {fmtDate(firstDate)}</div>}
+          </div>
+        </div>
+
+        <div style={{ marginTop: 18, fontSize: 12, color: 'var(--text-muted)', letterSpacing: '.14em', textTransform: 'uppercase', fontWeight: 600 }}>Ergebnis · {rangeLabel}</div>
+        <div className="num" style={{ fontSize: 46, lineHeight: 1.05, marginTop: 2, color: total >= 0 ? '#F3EBD6' : 'var(--neg)' }}>{euro(total)}</div>
+
+        <Curve values={curve} />
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, borderTop: '1px solid rgba(232,201,122,.2)', paddingTop: 12, marginTop: 6, flexWrap: 'wrap' }}>
+          <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+            {mine.length} Abende{ahead ? <> · <b style={{ color: '#F3EBD6', fontWeight: 600 }}>{euro0(ahead[1] - total).replace('+', '')}</b> bis Platz {rank - 1}</> : rank === 1 ? ' · Spitze!' : ''}
+          </div>
+          <div style={{ display: 'flex', gap: 4 }} aria-label="Form der letzten Abende">
+            {form.map((f, i) => (
+              <span key={i} style={{ width: 20, height: 22, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', font: "700 10px 'Inter', sans-serif",
+                background: f === 'W' ? 'rgba(123,216,160,.18)' : f === 'L' ? 'rgba(241,155,143,.18)' : 'rgba(255,255,255,.08)',
+                color: f === 'W' ? '#7BD8A0' : f === 'L' ? '#F19B8F' : 'var(--text-muted)' }}>{f}</span>
+            ))}
+          </div>
+        </div>
+      </section>
       {wrap && (
         <button onClick={() => setWrapOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 22, border: '1px solid rgba(232,201,122,.35)', cursor: 'pointer', textAlign: 'left',
           background: 'radial-gradient(circle at 90% 0%, rgba(255,79,216,.35), transparent 50%), radial-gradient(circle at 0% 100%, rgba(47,168,224,.3), transparent 55%), linear-gradient(145deg, #241446, #0B0617)', color: '#F3EBD6', fontFamily: 'Inter, sans-serif' }}>
