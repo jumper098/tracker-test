@@ -548,3 +548,11 @@ html.guest [data-write] { display: none !important; }
 .topbar:has(.look-btn) { gap: 8px; }
 .topbar:has(.look-btn) h1 { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar:has(.look-btn) .pill button { width: 30px; }
+@media (max-width: 420px) {
+  .topbar:has(.look-btn) { gap: 6px; padding-left: 12px; padding-right: 12px; }
+  .topbar:has(.look-btn) h1 { font-size: 17px; letter-spacing: .01em; }
+  .topbar:has(.look-btn) .icon-btn { width: 38px; height: 38px; }
+  .topbar:has(.look-btn) .pill { padding: 2px; }
+  .topbar:has(.look-btn) .pill button { width: 28px; height: 30px; }
+  .look-btn { padding: 0 9px; }
+}
